@@ -40,7 +40,8 @@ y = data["Neoplasms"]
 
 x_train, x_test, y_train, y_test = train_test_split(x, y ,
                                                     test_size = 0.25 ,
-                                                    random_state = 36)
+                                                    random_state = 36,
+                                                    stratify=y)
 numerical_mean_pipeline = Pipeline([("impute", SimpleImputer(strategy = "mean")),
                                ("scaler", StandardScaler())])
 numerical_most_pipeline = Pipeline([("impute", SimpleImputer(strategy = "most_frequent")),
@@ -57,9 +58,9 @@ preprocessor = ColumnTransformer([("numerical 1", numerical_mean_pipeline,["Age"
                                   ("categorical 1", categorical_ordinal_pipeline, ["SmokingStatus"]),
                                   ("categirical 2", categorical_onehot_pipeline , ["Sex"])])
 logistic_pipeline = Pipeline([("preprocessor", preprocessor),
-                              ("classifier", LogisticRegression())])
+                              ("classifier", LogisticRegression(random_state= 36))])
 random_pipeline = Pipeline([("preprocessor", preprocessor),
-                            ("classifier", RandomForestClassifier())])
+                            ("classifier", RandomForestClassifier(random_state= 36))])
 
 param_grid_logistic = {"classifier__C" : [0.01, 0.1, 1, 10, 100]}
 grid_logis = GridSearchCV(estimator = logistic_pipeline, param_grid = param_grid_logistic ,cv = 5,scoring= "roc_auc")
@@ -91,6 +92,7 @@ def index_random():
     print(f"Recall: {recall}")
     print(f"F1: {f1}")
     print(f"best_params : {grid_random.best_params_}")
+    print(f"best_score : {grid_random.best_score_}")
     print()
 
 def index_logistic():
@@ -104,6 +106,7 @@ def index_logistic():
     print(f"Recall: {recall}")
     print(f"F1: {f1}")
     print(f"best_params : {grid_logis.best_params_}")
+    print(f"best_score : {grid_logis.best_score_}")
     print()
 
 # logisticregression
@@ -120,3 +123,4 @@ plot_prediction(recall1, precision1, recall2, precision2)
 index_random()
 index_logistic()
 compare_two_model()
+
